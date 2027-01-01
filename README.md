@@ -24,8 +24,12 @@ Checkpoint: **2027-01-01**
 The flashable rootfs default has an **empty** `phablet` password and no
 `wizard-has-run` marker. On a clean first boot, the Lomiri first-run Wizard
 shows its Lock Screen page (`70-passwd-type.qml`) so the user can choose and set
-their own passcode/password. The current development device keeps its existing
-system-data password for SSH/sudo access until a clean flash/reset.
+their own passcode/password.
+
+The first-boot Wizard input freeze is fixed in `lomiri-systemd-wrapper` by
+ensuring `DISPLAY` is set before Lomiri starts; this keeps the nested Mir server
+out of logind/VT session management so touch events reach the Wizard. See
+[`patches/README.md`](patches/README.md).
 
 ## Camera video: current blocker
 

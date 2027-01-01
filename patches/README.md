@@ -59,7 +59,28 @@ reboots (unlike a temporary bind mount or manual `/vendor` edit).
 These make the LED sysfs brightness attributes writable by `phablet` and point
 DeviceInfo at the flashlight/switch nodes used by `ayatana-indicator-power`.
 
-## 5. Default password (rootfs)
+## 5. First-boot Wizard freeze — `lomiri-systemd-wrapper`
+
+`files/lomiri-systemd-wrapper` installs to `/usr/libexec/lomiri-systemd-wrapper`
+(mode `0755`). It adds:
+
+```sh
+export DISPLAY="${DISPLAY:-:0}"
+```
+
+Without `DISPLAY`, Lomiri's nested Mir server uses logind/VT session management
+on first boot (`mirserver: Using logind for session management`) and touch
+input does not reach the Wizard, leaving it frozen on the language page. With
+`DISPLAY` set, it logs `mirserver: Not trying logind: "DISPLAY" is set and X
+need not have claimed the VT` and input works.
+
+Install:
+
+```sh
+install -m 0755 files/lomiri-systemd-wrapper /usr/libexec/lomiri-systemd-wrapper
+```
+
+## 6. Default password (rootfs)
 
 `files/extrausers-shadow` contains the empty-password `phablet` entry:
 

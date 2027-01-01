@@ -68,10 +68,63 @@ Copy `workdir/tmp/partitions/boot.img` to `out/boot.img` and `images/boot.img`.
   development password so SSH/sudo access remains available for the next
   camera debugging session. A clean flash/reset will use the empty default.
 - Reproduce on a rootfs image with `scripts/rootfs-empty-password.sh`.
-- Updated host `images/rootfs.img` sha256 after `e2fsck -fy`:
-  `c7c5eb1493ba55aaeec8c374f90833830aba87eb5fa2526308d6f16e49bab2eb`
-  (it still does not include the later on-device overlay/config changes; re-sync
-  after the next reboot validation).
+
+## First-boot Wizard freeze fix (language page)
+
+Fresh boot froze on the Wizard language page. Evidence from the first boot:
+
+```text
+lomiri[4681]: mirserver: Using logind for session management
+lomiri[4681]: qml: Wizard: Loading page languagePage
+... no input reaches the Wizard ...
+```
+
+After restarting lightdm/greeter, Lomiri logged:
+
+```text
+lomiri[6451]: mirserver: Not trying logind: "DISPLAY" is set and X need not have claimed the VT
+lomiri[6451]: mirserver: Not using Linux VT subsystem for session management: Failed to open current VT
+```
+
+and touch input worked, allowing the Wizard to complete. On first boot the
+Lomiri user service inherited no `DISPLAY`, so its nested Mir server took
+logind/VT session management and input was not forwarded to the Wizard.
+
+Fix: `/usr/libexec/lomiri-systemd-wrapper` now sets:
+
+```sh
+export DISPLAY="${DISPLAY:-:0}"
+```
+
+before `exec lomiri`. This makes the nested Mir server skip logind/VT on first
+boot too. Verified after reboot that `/usr/libexec/lomiri-systemd-wrapper` is
+active and Lomiri logs:
+
+```text
+mirserver: Not trying logind: "DISPLAY" is set and X need not have claimed the VT
+mirserver: Not using Linux VT subsystem for session management: Failed to open current VT
+```
+
+The patched wrapper is in `patches/files/lomiri-systemd-wrapper` and is also
+installed in `images/rootfs.img` and the on-device `/userdata/ubuntu.img`.
+
+## Rootfs image state after fixes
+
+Host `images/rootfs.img` now contains all current rootfs fixes (deviceinfo,
+camera/audio overlays, udev rules, systemd masks/units, empty default password,
+and the Lomiri wrapper fix). Final sha256 after `e2fsck -fy`:
+
+- `images/rootfs.img`: `dded66ebe92b996e1f5aff4f449aa508fc6a292803672eae758931b8a45745e1`
+- `images/boot.img`: `b91b898e7100f0a675f34fba43aadd90615bb4c952e24c831faf375abd722eff`
+- `images/system.img`: regenerated sparse image from the updated `rootfs.img`
+
+A clean flash test (fresh `system-data`/`user-data`) was performed; the Wizard
+was completed with an empty default password and `wizard-has-run` created after
+the greeter fix. Old data is preserved on-device under
+`/data/ubuntu.img.bak-20270101-2207`, `/data/system-data.bak-20270101-2207`, and
+`/data/user-data.bak-20270101-2207`.
+
+Reproduce on a rootfs image with `scripts/rootfs-empty-password.sh`.
 
 ## Rootfs / overlay patches installed on device
 
