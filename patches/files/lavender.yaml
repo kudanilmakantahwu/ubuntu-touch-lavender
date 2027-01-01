@@ -1,0 +1,13 @@
+lavender:
+  Names:
+    - lavender
+    - Redmi Note 7
+  PrettyName: Redmi Note 7
+  DeviceType: phone
+  DriverType: halium
+  GridUnit: 21
+  PrimaryOrientation: Portrait
+  WebkitDpr: 2
+  OfonoPlugin: binder
+  FlashlightSysfsPath: "/sys/class/leds/flashlight/brightness"
+  FlashlightSwitchPath: "/sys/class/leds/led:switch_0/brightness"

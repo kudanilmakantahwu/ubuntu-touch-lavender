@@ -1,0 +1,15 @@
+#!/bin/bash
+# Sanitized helper: run a command on the device as root via SSH over RNDIS.
+# Requires sshpass; set PHONE_PASSWORD in the environment.
+set -eu
+: "${PHONE_PASSWORD:?Set PHONE_PASSWORD in the environment}"
+PHONE_IP="${PHONE_IP:-10.42.0.1}"
+SSH_PORT="${SSH_PORT:-2222}"
+{ printf '%s\n' "$PHONE_PASSWORD"; cat; } | sshpass -p "$PHONE_PASSWORD" ssh \
+  -o StrictHostKeyChecking=no \
+  -o UserKnownHostsFile=/dev/null \
+  -o LogLevel=ERROR \
+  -o PreferredAuthentications=password \
+  -o PubkeyAuthentication=no \
+  -o ConnectTimeout=8 \
+  -p "$SSH_PORT" "phablet@$PHONE_IP" "sudo -S -p '' bash -s"

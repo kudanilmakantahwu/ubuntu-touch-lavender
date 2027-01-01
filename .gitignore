@@ -1,0 +1,8 @@
+# proprietary binaries and large artifacts are not stored here
+*.so
+*.so.*
+*.img
+*.zip
+*.mp4
+*.log
+.tmp/

@@ -1,0 +1,6 @@
+# lavender flash/torch LEDs used by ayatana-indicator-power (runs as phablet)
+# LED class devices have no /dev node, so MODE= cannot change sysfs attributes.
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="flashlight", RUN+="/bin/chmod 0666 /sys/class/leds/flashlight/brightness"
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="led:switch_*", RUN+="/bin/chmod 0666 /sys/class/leds/%k/brightness"
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="led:torch_*", RUN+="/bin/chmod 0666 /sys/class/leds/%k/brightness"
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="torch-light*", RUN+="/bin/chmod 0666 /sys/class/leds/%k/brightness"
