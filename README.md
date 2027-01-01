@@ -2,8 +2,6 @@
 
 Checkpoint: **2027-01-01**
 
-Static status page: [`lavender-status.html`](lavender-status.html)
-
 ## Stack
 
 - UBports Ubuntu Touch 24.04 (Noble), Halium 13 / Android 13 (API 33)
@@ -48,7 +46,6 @@ Details and next debugging steps are in [`docs/CHECKPOINT-2027-01-01.md`](docs/C
 
 ## Repository contents
 
-- [`lavender-status.html`](lavender-status.html) — self-contained static status page (English, light/dark, filters/search).
 - [`docs/CHECKPOINT-2027-01-01.md`](docs/CHECKPOINT-2027-01-01.md) — full checkpoint state, patches, evidence and next steps.
 - [`patches/`](patches/README.md) — reproducible binary patch scripts, hashes and device config files.
 - [`scripts/`](scripts/README.md) — sanitized helper examples (no device password stored), including `rootfs-empty-password.sh`.
