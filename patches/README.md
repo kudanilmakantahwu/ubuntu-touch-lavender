@@ -59,6 +59,18 @@ reboots (unlike a temporary bind mount or manual `/vendor` edit).
 These make the LED sysfs brightness attributes writable by `phablet` and point
 DeviceInfo at the flashlight/switch nodes used by `ayatana-indicator-power`.
 
+## 5. Default password (rootfs)
+
+`files/extrausers-shadow` contains the empty-password `phablet` entry:
+
+```text
+phablet::20819:0:99999:7:::
+```
+
+Apply it to a rootfs image with `../scripts/rootfs-empty-password.sh
+/path/to/rootfs.img`. With the empty default and no `wizard-has-run` marker,
+the Lomiri first-run Wizard lets the user set their own passcode/password.
+
 ## Current limitation
 
 After these patches, video recording starts and records audio, but the OMX

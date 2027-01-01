@@ -21,6 +21,14 @@ Static status page: [`lavender-status.html`](lavender-status.html)
 - **Not working / blocked:** Bluetooth (deferred by request), fingerprint reader + RTC (Keymaster `-24` with RTC at 1970; `biometryd` masked), auto-brightness, ADB.
 - **Untested:** calls/SMS/MMS/VoLTE in practice, vibration, proximity, hotspot clients, hardware video playback, Waydroid, SD card, reset to defaults.
 
+## Default password / first-run Wizard
+
+The flashable rootfs default has an **empty** `phablet` password and no
+`wizard-has-run` marker. On a clean first boot, the Lomiri first-run Wizard
+shows its Lock Screen page (`70-passwd-type.qml`) so the user can choose and set
+their own passcode/password. The current development device keeps its existing
+system-data password for SSH/sudo access until a clean flash/reset.
+
 ## Camera video: current blocker
 
 Recording no longer hangs after three rootfs/overlay patches (see [`patches/`](patches/README.md)):
@@ -43,7 +51,7 @@ Details and next debugging steps are in [`docs/CHECKPOINT-2027-01-01.md`](docs/C
 - [`lavender-status.html`](lavender-status.html) — self-contained static status page (English, light/dark, filters/search).
 - [`docs/CHECKPOINT-2027-01-01.md`](docs/CHECKPOINT-2027-01-01.md) — full checkpoint state, patches, evidence and next steps.
 - [`patches/`](patches/README.md) — reproducible binary patch scripts, hashes and device config files.
-- [`scripts/`](scripts/README.md) — sanitized helper examples (no device password stored).
+- [`scripts/`](scripts/README.md) — sanitized helper examples (no device password stored), including `rootfs-empty-password.sh`.
 
 ## Safety notes
 

@@ -17,6 +17,16 @@ EOF
 The device uses `phablet@10.42.0.1` on port `2222` while RNDIS is active; USB
 mode changes (for example MTP) can drop RNDIS/SSH.
 
+## `rootfs-empty-password.sh`
+
+Sets `/var/lib/extrausers/shadow` in an ext4 Ubuntu Touch rootfs image to
+`phablet::20819:0:99999:7:::` (empty default password, mode 0640 root:shadow),
+then runs `e2fsck -fy`. Requires `debugfs`/`e2fsck`.
+
+```sh
+./rootfs-empty-password.sh /home/maf/lavender-ut/images/rootfs.img
+```
+
 ## Kernel build reminder
 
 ```sh

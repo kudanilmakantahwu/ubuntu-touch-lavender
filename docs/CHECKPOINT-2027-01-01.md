@@ -52,6 +52,27 @@ cd /home/maf/lavender-ut && CC=clang LD=ld.lld \
 
 Copy `workdir/tmp/partitions/boot.img` to `out/boot.img` and `images/boot.img`.
 
+## Default password / first-run Wizard
+
+- The flashable rootfs (`images/rootfs.img`) now has an **empty** `phablet`
+  password: `/var/lib/extrausers/shadow` contains
+  `phablet::20819:0:99999:7:::` (mode `0640`, root:shadow).
+- The rootfs has no `/home/phablet/.config/lomiri/wizard-has-run` marker, so the
+  Lomiri first-run Wizard runs on a clean boot. Its Lock Screen page
+  (`/usr/share/lomiri/Wizard/Pages/70-passwd-type.qml`) lets the user set their
+  own passphrase/passcode, and `Pages.qml` applies it via
+  `securityPrivacy.setSecurity(...)` when the Wizard exits.
+- The underlying `/userdata/ubuntu.img` shadow was updated the same way in a
+  private mount namespace, while the current device's persistent
+  `/userdata/system-data/var/lib/extrausers/shadow` still keeps the existing
+  development password so SSH/sudo access remains available for the next
+  camera debugging session. A clean flash/reset will use the empty default.
+- Reproduce on a rootfs image with `scripts/rootfs-empty-password.sh`.
+- Updated host `images/rootfs.img` sha256 after `e2fsck -fy`:
+  `c7c5eb1493ba55aaeec8c374f90833830aba87eb5fa2526308d6f16e49bab2eb`
+  (it still does not include the later on-device overlay/config changes; re-sync
+  after the next reboot validation).
+
 ## Rootfs / overlay patches installed on device
 
 ### 1. Camera audio sample rate — `libaalcamera.so`
@@ -103,8 +124,9 @@ Overlay path: `/usr/share/halium-overlay/system/lib64/libaudioclient.so`
   See `patches/files/lavender.yaml`.
 
 Note: the rootfs image (`images/rootfs.img`) has **not** been re-synced since
-these device changes. The persistent `/userdata/system-data` and rootfs changes
-are on-device; re-sync `images/rootfs.img` after the next reboot validation.
+these device changes (except the default-password update above). The persistent
+`/userdata/system-data` and rootfs changes are on-device; re-sync
+`images/rootfs.img` after the next reboot validation.
 
 ## Camera video — remaining failure
 
